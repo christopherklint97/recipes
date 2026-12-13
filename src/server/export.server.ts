@@ -27,7 +27,11 @@ export type ExportedRecipe = {
 };
 
 export function exportRecipes(): ExportedRecipe[] {
-	const recipes = db.select().from(schema.recipes).orderBy(asc(schema.recipes.title)).all();
+	const recipes = db
+		.select()
+		.from(schema.recipes)
+		.orderBy(asc(schema.recipes.title))
+		.all();
 	const ingredients = db
 		.select()
 		.from(schema.ingredients)
@@ -44,7 +48,10 @@ export function exportRecipes(): ExportedRecipe[] {
 		.innerJoin(schema.tags, eq(schema.tags.id, schema.recipeTags.tagId))
 		.all();
 	const collections = db
-		.select({ recipeId: schema.recipeCollections.recipeId, name: schema.collections.name })
+		.select({
+			recipeId: schema.recipeCollections.recipeId,
+			name: schema.collections.name,
+		})
 		.from(schema.recipeCollections)
 		.innerJoin(
 			schema.collections,

@@ -16,6 +16,7 @@ import { Route as AppImportRouteImport } from './routes/_app/import'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppShoppingRouteImport } from './routes/_app/shopping'
 import { Route as AppWeekRouteImport } from './routes/_app/week'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as AppCollectionsIndexRouteImport } from './routes/_app/collections.index'
 import { Route as AppCollectionsIdRouteImport } from './routes/_app/collections.$id'
 import { Route as AppMealPrepIndexRouteImport } from './routes/_app/meal-prep.index'
@@ -66,6 +67,11 @@ const AppWeekRoute = AppWeekRouteImport.update({
   id: '/week',
   path: '/week',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppCollectionsIndexRoute = AppCollectionsIndexRouteImport.update({
   id: '/collections/',
@@ -155,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRoute
   '/shopping': typeof AppShoppingRoute
   '/week': typeof AppWeekRoute
+  '/api/health': typeof ApiHealthRoute
   '/collections/$id': typeof AppCollectionsIdRoute
   '/meal-prep/$id': typeof AppMealPrepIdRoute
   '/recipes/$id': typeof AppRecipesIdRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/shopping': typeof AppShoppingRoute
   '/week': typeof AppWeekRoute
+  '/api/health': typeof ApiHealthRoute
   '/': typeof AppIndexRoute
   '/collections/$id': typeof AppCollectionsIdRoute
   '/meal-prep/$id': typeof AppMealPrepIdRoute
@@ -204,6 +212,7 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRoute
   '/_app/shopping': typeof AppShoppingRoute
   '/_app/week': typeof AppWeekRoute
+  '/api/health': typeof ApiHealthRoute
   '/_app/': typeof AppIndexRoute
   '/_app/collections/$id': typeof AppCollectionsIdRoute
   '/_app/meal-prep/$id': typeof AppMealPrepIdRoute
@@ -231,6 +240,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/shopping'
     | '/week'
+    | '/api/health'
     | '/collections/$id'
     | '/meal-prep/$id'
     | '/recipes/$id'
@@ -254,6 +264,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/shopping'
     | '/week'
+    | '/api/health'
     | '/'
     | '/collections/$id'
     | '/meal-prep/$id'
@@ -279,6 +290,7 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/_app/shopping'
     | '/_app/week'
+    | '/api/health'
     | '/_app/'
     | '/_app/collections/$id'
     | '/_app/meal-prep/$id'
@@ -301,6 +313,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   ApiAuthLoginRoute: typeof ApiAuthLoginRoute
   ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
   ApiExportRecipesRoute: typeof ApiExportRecipesRoute
@@ -360,6 +373,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/week'
       preLoaderRoute: typeof AppWeekRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/collections/': {
       id: '/_app/collections/'
@@ -515,6 +535,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  ApiHealthRoute: ApiHealthRoute,
   ApiAuthLoginRoute: ApiAuthLoginRoute,
   ApiAuthLogoutRoute: ApiAuthLogoutRoute,
   ApiExportRecipesRoute: ApiExportRecipesRoute,

@@ -62,18 +62,21 @@ pnpm dlx shadcn@latest add button
 ```
 
 
-## Deploy with Nitro
+## CI and deploy
 
-This project uses Nitro as a generic server adapter, so it can run on any Node-compatible host.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck and unit tests on every pull request,
+plus a smoke test of the production build (`scripts/smoke-build.sh`). On `main` it builds the
+arm64 image and publishes `ghcr.io/<owner>/recipes:sha-<commit>` once the checks pass.
+
+The server never builds. From the production checkout (the one with `.env` and `data/`):
 
 ```bash
-npm run build
-node dist/server/index.mjs
+./scripts/deploy.sh --wait          # git pull, wait for the image, snapshot DB if migrations are pending, compose up, wait for /api/health
+./scripts/deploy.sh --rollback      # put the previous image back (or pass a rollback-deploy-<time> tag)
 ```
 
-The build output is a self-contained Node server. To deploy, push the `dist/` directory to your host (Render, Fly.io, your own VPS, etc.) and run the server command above.
-
-For host-specific presets (Vercel, Netlify, Cloudflare, AWS Lambda, etc.) and tuning, see https://v3.nitro.build/deploy.
+Pre-deploy DB snapshots go to `data/backups/`; migrations are not reversed by a rollback.
+`docker compose up -d --build` still builds locally as an emergency fallback.
 
 
 
