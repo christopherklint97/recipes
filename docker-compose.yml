@@ -1,5 +1,17 @@
 services:
   app:
+    # scripts/deploy.sh pulls the CI-built ghcr.io/<owner>/recipes:sha-<commit> image and tags it
+    # recipes:latest; `build` is only an emergency fallback (`docker compose up -d --build`).
+    build: .
+    image: recipes:latest
+    pull_policy: never
+    container_name: recipes
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/data
+    ports:
+      - "127.0.0.1:3200:3000"
     # Host capacity guardrails (16 September 2026 incident).
     cpus: "1.0"
     mem_limit: 512m
@@ -10,12 +22,3 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
-    build: .
-    image: recipes:latest
-    container_name: recipes
-    restart: unless-stopped
-    env_file: .env
-    volumes:
-      - ./data:/data
-    ports:
-      - "127.0.0.1:3200:3000"

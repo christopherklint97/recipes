@@ -23,7 +23,10 @@ export const Route = createFileRoute("/api/export/images/$name")({
 				if (!info?.isFile()) return new Response("not found", { status: 404 });
 				const ext = safe.split(".").pop() ?? "";
 				return new Response(Bun.file(filePath), {
-					headers: { "Content-Type": mimeForExt(ext), "Cache-Control": "no-store" },
+					headers: {
+						"Content-Type": mimeForExt(ext),
+						"Cache-Control": "no-store",
+					},
 				});
 			},
 		},
