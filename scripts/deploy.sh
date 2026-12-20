@@ -136,8 +136,10 @@ if [ "$snapshot" = 1 ] && [ "$is_running" = true ]; then
 	docker exec "$CONTAINER" bun -e "
 		const { Database } = require('bun:sqlite');
 		const fs = require('node:fs');
-		fs.mkdirSync('/data/backups', { recursive: true });
+		fs.mkdirSync('/data/backups', { recursive: true, mode: 0o700 });
+		fs.chmodSync('/data/backups', 0o700);
 		new Database(process.env.DATABASE_URL).exec(\"VACUUM INTO '/data/backups/$file'\");
+		fs.chmodSync('/data/backups/$file', 0o600);
 		const old = fs.readdirSync('/data/backups').filter((f) => f.startsWith('pre-deploy-')).sort().slice(0, -10);
 		for (const f of old) fs.rmSync('/data/backups/' + f);
 	"
