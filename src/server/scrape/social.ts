@@ -38,7 +38,7 @@ function decodeHtmlEntities(s: string): string {
 		.replace(/&nbsp;/g, " ");
 }
 
-function pickMeta(
+export function pickMeta(
 	html: string,
 	key: "property" | "name",
 	value: string,
