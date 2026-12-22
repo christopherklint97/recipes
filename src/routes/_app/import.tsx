@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { ImageIcon, LinkIcon, Share2 } from "lucide-react";
-import { useState } from "react";
+import { type ClipboardEvent, useState } from "react";
 import { CollectionSelector } from "../../components/recipe/CollectionSelector.tsx";
 import {
 	RecipeForm,
@@ -24,6 +24,12 @@ import {
 	TabsTrigger,
 } from "../../components/ui/tabs.tsx";
 import { Textarea } from "../../components/ui/textarea.tsx";
+import {
+	htmlToText,
+	MAX_PAGE_TEXT,
+	type PageRecipe,
+	parsePageText,
+} from "../../lib/page-recipe.ts";
 import { parsePhotoRecipeText } from "../../lib/photo-recipe.ts";
 import {
 	importFromSocialFn,
@@ -76,9 +82,207 @@ function ImportPage() {
 	);
 }
 
+type Editable = {
+	title: string;
+	description?: string | null;
+	sourceUrl: string | null;
+	heroImage?: string | null;
+	servings: number;
+	prepMinutes?: number | null;
+	cookMinutes: number | null;
+	caloriesPerServing: number | null;
+	ingredients: Array<{
+		name: string;
+		quantity: number | null;
+		unit: string | null;
+		note: string | null;
+		groupName?: string | null;
+		position: number;
+	}>;
+	instructions: Array<{
+		text: string;
+		position: number;
+		durationSeconds: number | null;
+	}>;
+};
+
+/** An imported recipe as the form's starting values. */
+function formValues(recipe: Editable): Partial<RecipeFormValues> {
+	return {
+		title: recipe.title,
+		description: recipe.description ?? "",
+		sourceUrl: recipe.sourceUrl ?? "",
+		heroImage: recipe.heroImage ?? "",
+		servings: recipe.servings,
+		prepMinutes: recipe.prepMinutes ?? undefined,
+		cookMinutes: recipe.cookMinutes ?? undefined,
+		caloriesPerServing: recipe.caloriesPerServing ?? undefined,
+		ingredients: recipe.ingredients.map((ingredient) => ({
+			...ingredient,
+			unit: ingredient.unit ?? "",
+			note: ingredient.note ?? "",
+			groupName: ingredient.groupName ?? "",
+		})),
+		instructions: recipe.instructions.map((instruction) => ({
+			...instruction,
+			durationSeconds: instruction.durationSeconds ?? undefined,
+		})),
+	};
+}
+
+/** The imported fields to check and correct, then save. */
+function ReviewForm({
+	recipe,
+	sourceType,
+	rawImport,
+}: {
+	recipe: Editable;
+	sourceType: "url" | "ocr" | "manual";
+	rawImport: string | null;
+}) {
+	const router = useRouter();
+	const create = useMutation({
+		mutationFn: (values: RecipeFormValues) =>
+			createRecipeFn({
+				data: {
+					...toRecipeInput(values),
+					sourceType,
+					rawImport,
+					collectionIds: values.collectionIds,
+				},
+			}),
+		onSuccess: ({ id }) => {
+			void router.navigate({ to: "/recipes/$id", params: { id } });
+		},
+	});
+	return (
+		<RecipeForm
+			defaultValues={formValues(recipe)}
+			requireCollection
+			submitLabel={create.isPending ? "Saving…" : "Save recipe"}
+			onSubmit={async (values) => {
+				await create.mutateAsync(values);
+			}}
+		/>
+	);
+}
+
+/** Text copied from the recipe's page, for sites that only open in a browser. */
+function PasteImport({ url }: { url: string }) {
+	const [text, setText] = useState("");
+	const [heading, setHeading] = useState<string | null>(null);
+	const [result, setResult] = useState<{
+		id: number;
+		recipe: PageRecipe;
+		text: string;
+	} | null>(null);
+	const [failed, setFailed] = useState(false);
+	const link = URL.canParse(url) ? url : null;
+
+	function read(value: string, title: string | null) {
+		const recipe = parsePageText(value, { url: link, heading: title });
+		setResult(recipe && { id: Date.now(), recipe, text: value });
+		setFailed(!recipe);
+	}
+
+	function onPaste(event: ClipboardEvent<HTMLTextAreaElement>) {
+		// Only a paste into the empty box is a whole page; later ones are edits.
+		if (text.trim()) return;
+		const plain = event.clipboardData.getData("text/plain");
+		const html = event.clipboardData.getData("text/html");
+		// The formatted copy keeps lists and headings on their own lines.
+		const page = html ? htmlToText(html) : null;
+		const useHtml = page !== null && page.text.length >= plain.length / 2;
+		const value = (useHtml ? page.text : plain).slice(0, MAX_PAGE_TEXT);
+		if (!value.trim()) return;
+		event.preventDefault();
+		const title = useHtml ? page.heading : null;
+		setText(value);
+		setHeading(title);
+		read(value, title);
+	}
+
+	return (
+		<div className="space-y-4">
+			<div className="space-y-2">
+				<Label htmlFor="page-text">Recipe text</Label>
+				<p className="text-sm text-muted-foreground">
+					{link ? (
+						<>
+							<a
+								href={link}
+								target="_blank"
+								rel="noreferrer"
+								className="underline underline-offset-4"
+							>
+								Open the recipe
+							</a>
+							, select all the text, copy it and paste it here.
+						</>
+					) : (
+						"Open the recipe in your browser, select all the text, copy it and paste it here."
+					)}{" "}
+					Menus and comments are left out.
+				</p>
+				<Textarea
+					id="page-text"
+					className="field-sizing-fixed"
+					rows={6}
+					placeholder="Paste here"
+					value={text}
+					onPaste={onPaste}
+					onChange={(event) => {
+						setText(event.target.value);
+						if (!event.target.value.trim()) {
+							setHeading(null);
+							setResult(null);
+							setFailed(false);
+						}
+					}}
+				/>
+			</div>
+			<Button
+				variant="secondary"
+				disabled={!text.trim()}
+				onClick={() => read(text, heading)}
+			>
+				Read the text
+			</Button>
+			{failed && (
+				<p className="text-sm text-destructive" role="alert">
+					No ingredients or steps were found in this text. Make sure the
+					headings, such as “Ingredienser” and “Gör så här”, are included.
+				</p>
+			)}
+			{result && (
+				<>
+					<p className="text-sm text-muted-foreground" role="status">
+						Found {result.recipe.ingredients.length} ingredients and{" "}
+						{result.recipe.instructions.length} steps. Check the fields below
+						before saving.
+					</p>
+					<ReviewForm
+						key={result.id}
+						recipe={{
+							...result.recipe,
+							title: result.recipe.title ?? "",
+							sourceUrl: link,
+							servings: result.recipe.servings ?? 2,
+							cookMinutes: result.recipe.totalMinutes,
+						}}
+						sourceType={link ? "url" : "manual"}
+						rawImport={result.text}
+					/>
+				</>
+			)}
+		</div>
+	);
+}
+
 function UrlImport() {
 	const router = useRouter();
 	const [url, setUrl] = useState("");
+	const [pasting, setPasting] = useState(false);
 	const [collectionIds, setCollectionIds] = useState<string[]>([]);
 	const fetchPreview = useMutation({
 		mutationFn: (input: string) => importFromUrlFn({ data: { url: input } }),
@@ -90,7 +294,9 @@ function UrlImport() {
 		},
 	});
 
-	const preview = fetchPreview.data?.ok ? fetchPreview.data.recipe : null;
+	const recipe = fetchPreview.data?.ok ? fetchPreview.data.recipe : null;
+	const preview = recipe?.guessed ? null : recipe;
+	const refused = fetchPreview.data?.ok === false || fetchPreview.isError;
 
 	return (
 		<Card>
@@ -122,7 +328,36 @@ function UrlImport() {
 					</p>
 				)}
 
-				{preview && (
+				{refused || pasting ? (
+					<PasteImport url={url} />
+				) : (
+					!recipe && (
+						<Button
+							variant="link"
+							className="h-11 px-0"
+							onClick={() => setPasting(true)}
+						>
+							Paste the recipe text instead
+						</Button>
+					)
+				)}
+
+				{recipe?.guessed && !pasting && (
+					<div className="space-y-4">
+						<p className="text-sm text-muted-foreground" role="status">
+							This page has no ready-made recipe data, so the recipe was read
+							from its text. Check the fields before saving.
+						</p>
+						<ReviewForm
+							key={fetchPreview.submittedAt}
+							recipe={recipe}
+							sourceType="url"
+							rawImport={null}
+						/>
+					</div>
+				)}
+
+				{preview && !pasting && (
 					<div className="space-y-4 rounded-lg border p-4">
 						<div className="flex gap-4">
 							{preview.heroImage && (
@@ -299,7 +534,6 @@ function SocialImport() {
 }
 
 function PhotoImport() {
-	const router = useRouter();
 	const [progress, setProgress] = useState<string | null>(null);
 	const [parsed, setParsed] = useState<ReturnType<
 		typeof parsePhotoRecipeText
@@ -395,23 +629,6 @@ function PhotoImport() {
 		}
 	}
 
-	const create = useMutation({
-		mutationFn: (values: RecipeFormValues) => {
-			if (!parsed) throw new Error("Scan a recipe first");
-			return createRecipeFn({
-				data: {
-					...toRecipeInput(values),
-					sourceType: parsed.sourceType,
-					rawImport: parsed.rawText,
-					collectionIds: values.collectionIds,
-				},
-			});
-		},
-		onSuccess: ({ id }) => {
-			void router.navigate({ to: "/recipes/$id", params: { id } });
-		},
-	});
-
 	return (
 		<div className="space-y-6">
 			<Card>
@@ -462,31 +679,10 @@ function PhotoImport() {
 			</Card>
 
 			{parsed && (
-				<RecipeForm
-					defaultValues={{
-						title: parsed.title,
-						description: parsed.description ?? "",
-						sourceUrl: parsed.sourceUrl ?? "",
-						heroImage: parsed.heroImage ?? "",
-						servings: parsed.servings,
-						prepMinutes: parsed.prepMinutes ?? undefined,
-						cookMinutes: parsed.cookMinutes ?? undefined,
-						caloriesPerServing: parsed.caloriesPerServing ?? undefined,
-						ingredients: parsed.ingredients.map((ingredient) => ({
-							...ingredient,
-							unit: ingredient.unit ?? "",
-							note: ingredient.note ?? "",
-						})),
-						instructions: parsed.instructions.map((instruction) => ({
-							...instruction,
-							durationSeconds: instruction.durationSeconds ?? undefined,
-						})),
-					}}
-					requireCollection
-					submitLabel={create.isPending ? "Saving…" : "Save recipe"}
-					onSubmit={async (values) => {
-						await create.mutateAsync(values);
-					}}
+				<ReviewForm
+					recipe={parsed}
+					sourceType={parsed.sourceType}
+					rawImport={parsed.rawText}
 				/>
 			)}
 		</div>
