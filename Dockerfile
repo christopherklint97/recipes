@@ -1,6 +1,6 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.29
 
-FROM oven/bun:1.4 AS builder
+FROM oven/bun:1.5 AS builder
 WORKDIR /app
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 make g++ nodejs \
@@ -15,7 +15,7 @@ RUN bun run build
 
 # ---
 
-FROM oven/bun:1.4 AS runtime
+FROM oven/bun:1.5 AS runtime
 WORKDIR /app
 
 # Runtime deps: native better-sqlite3 binding lives under .output/server/node_modules

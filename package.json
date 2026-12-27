@@ -2,7 +2,7 @@
   "name": "recipes",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "imports": {
     "#/*": "./src/*"
   },
@@ -49,7 +49,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@tailwindcss/typography": "^0.5.20",
     "@tanstack/devtools-vite": "^0.8.7",
     "@tanstack/react-devtools": "^0.10.15",
