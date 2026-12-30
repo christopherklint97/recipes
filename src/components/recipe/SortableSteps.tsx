@@ -1,7 +1,9 @@
 import {
+	AutoScrollActivator,
 	closestCenter,
 	DndContext,
 	KeyboardSensor,
+	type Modifier,
 	PointerSensor,
 	useSensor,
 	useSensors,
@@ -15,6 +17,30 @@ import {
 import { GripVertical } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "#/lib/utils.ts";
+
+/** Straight up and down, and never out of the list. */
+const withinList: Modifier = ({
+	transform,
+	draggingNodeRect: step,
+	containerNodeRect: list,
+}) => ({
+	...transform,
+	x: 0,
+	y:
+		step && list
+			? Math.max(
+					list.top - step.top,
+					Math.min(transform.y, list.bottom - step.bottom),
+				)
+			: transform.y,
+});
+
+// The page follows the step, not the finger, so it stops where the list ends.
+const autoScroll = {
+	activator: AutoScrollActivator.DraggableRect,
+	acceleration: 5,
+	threshold: { x: 0, y: 0.15 },
+};
 
 /** The steps of a recipe, dragged by their number. A step is known by its place, counted from 1. */
 export function SortableSteps({
@@ -37,6 +63,8 @@ export function SortableSteps({
 			id="recipe-steps"
 			sensors={sensors}
 			collisionDetection={closestCenter}
+			modifiers={[withinList]}
+			autoScroll={autoScroll}
 			onDragEnd={({ active, over }) => {
 				if (over && over.id !== active.id)
 					onMove(Number(active.id) - 1, Number(over.id) - 1);
@@ -79,7 +107,8 @@ export function SortableStep({
 			}}
 			className={cn(
 				"flex items-start gap-2",
-				isDragging && "relative z-10 rounded-md bg-card shadow-lg",
+				isDragging &&
+					"relative z-10 rounded-md bg-card shadow-lg ring-1 ring-ring",
 			)}
 		>
 			<button
