@@ -163,6 +163,16 @@ body,
   min-height: 100%;
 }
 
+/* An iPhone home-screen app with a translucent status bar gets a viewport one status bar too
+   short while the page is shorter than the screen, which leaves a black strip under the bottom
+   menu. A page as tall as the screen gets all of it. 100lvh is the cap: where nothing is missing,
+   the page must not become scrollable. */
+@media (display-mode: standalone) {
+  html {
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top)));
+  }
+}
+
 body {
   margin: 0;
   color: var(--sea-ink);
