@@ -21,12 +21,16 @@ const steps = [
 beforeEach(() => {
 	vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
 		function (this: HTMLElement) {
-			const number = /^Move step (\d+)$/.exec(
-				this.querySelector("[aria-label^='Move step']")?.getAttribute(
-					"aria-label",
-				) ?? "",
-			)?.[1];
-			return new DOMRect(0, number ? (Number(number) - 1) * 100 : 0, 300, 90);
+			const inside = this.querySelectorAll("[aria-label^='Move step']");
+			const first = Number(
+				inside[0]?.getAttribute("aria-label")?.slice("Move step ".length) ?? 1,
+			);
+			return new DOMRect(
+				0,
+				(first - 1) * 100,
+				300,
+				Math.max(1, inside.length) * 100 - 10,
+			);
 		},
 	);
 	Element.prototype.scrollIntoView = () => {};
