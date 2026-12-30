@@ -11,6 +11,7 @@ import { Input } from "../ui/input.tsx";
 import { Label } from "../ui/label.tsx";
 import { Textarea } from "../ui/textarea.tsx";
 import { CollectionSelector } from "./CollectionSelector.tsx";
+import { SortableStep, SortableSteps } from "./SortableSteps.tsx";
 
 const formSchema = z.object({
 	title: z.string().min(1, "Title is required").max(200),
@@ -392,65 +393,70 @@ export function RecipeForm({
 					<form.Field name="instructions" mode="array">
 						{(field) => (
 							<div className="space-y-3">
-								{field.state.value.map((_, index) => (
-									// biome-ignore lint/suspicious/noArrayIndexKey: instruction rows reorder by index
-									<div key={index} className="space-y-2">
-										<div className="flex items-start gap-2">
-											<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-medium text-muted-foreground">
-												{index + 1}
+								<SortableSteps
+									count={field.state.value.length}
+									onMove={(from, to) => field.moveValue(from, to)}
+								>
+									{field.state.value.map((_, index) => (
+										// biome-ignore lint/suspicious/noArrayIndexKey: instruction rows reorder by index
+										<SortableStep key={index} index={index}>
+											<div className="flex items-start gap-2">
+												<form.Field name={`instructions[${index}].text`}>
+													{(sub) => (
+														<Textarea
+															className="flex-1"
+															placeholder={`Step ${index + 1}`}
+															rows={2}
+															value={sub.state.value}
+															onChange={(e) => sub.handleChange(e.target.value)}
+														/>
+													)}
+												</form.Field>
+												<Button
+													type="button"
+													variant="ghost"
+													size="icon"
+													onClick={() => field.removeValue(index)}
+													aria-label={`Remove step ${index + 1}`}
+												>
+													<Trash2 className="size-4" />
+												</Button>
 											</div>
-											<form.Field name={`instructions[${index}].text`}>
+											<form.Field
+												name={`instructions[${index}].durationSeconds`}
+											>
 												{(sub) => (
-													<Textarea
-														className="flex-1"
-														placeholder={`Step ${index + 1}`}
-														rows={2}
-														value={sub.state.value}
-														onChange={(e) => sub.handleChange(e.target.value)}
-													/>
+													<div className="flex items-center gap-2">
+														<Label className="text-xs uppercase text-muted-foreground">
+															Timer
+														</Label>
+														<Input
+															type="number"
+															inputMode="numeric"
+															min={0}
+															placeholder="Minutes"
+															className="w-24"
+															value={
+																sub.state.value != null
+																	? Math.round(sub.state.value / 60)
+																	: ""
+															}
+															onChange={(e) => {
+																const v = e.target.value;
+																sub.handleChange(
+																	v === "" ? null : Number(v) * 60,
+																);
+															}}
+														/>
+														<span className="text-xs text-muted-foreground">
+															min · optional
+														</span>
+													</div>
 												)}
 											</form.Field>
-											<Button
-												type="button"
-												variant="ghost"
-												size="icon"
-												onClick={() => field.removeValue(index)}
-											>
-												<Trash2 className="size-4" />
-											</Button>
-										</div>
-										<form.Field name={`instructions[${index}].durationSeconds`}>
-											{(sub) => (
-												<div className="flex items-center gap-2 pl-12">
-													<Label className="text-xs uppercase text-muted-foreground">
-														Timer
-													</Label>
-													<Input
-														type="number"
-														inputMode="numeric"
-														min={0}
-														placeholder="Minutes"
-														className="w-24"
-														value={
-															sub.state.value != null
-																? Math.round(sub.state.value / 60)
-																: ""
-														}
-														onChange={(e) => {
-															const v = e.target.value;
-															sub.handleChange(
-																v === "" ? null : Number(v) * 60,
-															);
-														}}
-													/>
-													<span className="text-xs text-muted-foreground">
-														min · optional
-													</span>
-												</div>
-											)}
-										</form.Field>
-									</div>
-								))}
+										</SortableStep>
+									))}
+								</SortableSteps>
 								<Button
 									type="button"
 									variant="outline"
