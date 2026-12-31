@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
+import { RecipeText } from "../../components/recipe/RecipeLink.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { formatQuantity, formatSeconds } from "../../lib/format.ts";
 import { useWakeLock } from "../../lib/wakelock.ts";
@@ -104,7 +105,7 @@ function CookPage() {
 				</Button>
 			</header>
 
-			<div className="grid flex-1 overflow-hidden md:grid-cols-[320px_1fr]">
+			<div className="grid min-h-0 flex-1 grid-rows-[fit-content(30%)_minmax(0,1fr)] overflow-hidden md:grid-cols-[320px_1fr] md:grid-rows-[minmax(0,1fr)]">
 				<aside className="overflow-auto border-b p-4 md:border-b-0 md:border-r">
 					<div className="mb-4 flex items-center justify-between">
 						<h2 className="text-sm font-semibold uppercase text-muted-foreground">
@@ -159,15 +160,19 @@ function CookPage() {
 				</aside>
 
 				<main className="flex flex-1 flex-col overflow-hidden">
-					<div className="flex flex-1 items-center justify-center overflow-auto p-6 sm:p-12">
+					{/* Centred with m-auto: a long step then starts at its top and scrolls. */}
+					<div
+						key={stepIndex}
+						className="flex min-h-0 flex-1 overflow-auto p-6 sm:p-12"
+					>
 						{step ? (
-							<div className="max-w-2xl space-y-8">
+							<div className="m-auto max-w-2xl space-y-8">
 								<div className="flex items-baseline gap-3">
-									<span className="flex size-10 items-center justify-center rounded-full bg-primary text-base font-semibold text-primary-foreground">
+									<span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-base font-semibold text-primary-foreground">
 										{stepIndex + 1}
 									</span>
 									<p className="text-2xl leading-relaxed sm:text-3xl">
-										{step.text}
+										<RecipeText text={step.text} />
 									</p>
 								</div>
 								{step.durationSeconds != null && step.durationSeconds > 0 && (
@@ -175,7 +180,7 @@ function CookPage() {
 								)}
 							</div>
 						) : (
-							<div className="text-center text-muted-foreground">
+							<div className="m-auto text-center text-muted-foreground">
 								<p className="text-lg">No steps for this recipe.</p>
 								<Button asChild variant="outline" className="mt-4">
 									<Link to="/recipes/$id/edit" params={{ id: recipe.id }}>
