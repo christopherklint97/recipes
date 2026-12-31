@@ -16,6 +16,7 @@ import {
 	restoreShoppingRecipesFn,
 	setShoppingRecipesFn,
 } from "../../server/functions/shopping.ts";
+import { RecipeImage } from "../recipe/RecipeImage.tsx";
 import { Button } from "../ui/button.tsx";
 import { Checkbox } from "../ui/checkbox.tsx";
 import {
@@ -246,15 +247,10 @@ export function MealPrepProvider({ children }: { children: ReactNode }) {
 											}
 											aria-label={`Include ${recipe.title}`}
 										/>
-										{recipe.heroImage ? (
-											<img
-												src={recipe.heroImage}
-												alt=""
-												className="size-11 rounded-md object-cover"
-											/>
-										) : (
-											<div className="size-11 rounded-md bg-muted" />
-										)}
+										<RecipeImage
+											src={recipe.heroImage}
+											className="size-11 shrink-0 rounded-md"
+										/>
 										<div className="min-w-0 flex-1">
 											<p className="truncate text-sm font-medium">
 												{recipe.title}

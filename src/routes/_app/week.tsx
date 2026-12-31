@@ -27,6 +27,7 @@ import {
 	type ManualMealItemValue,
 } from "../../components/meal-prep/ManualMealItemDialog.tsx";
 import { useMealPrep } from "../../components/meal-prep/MealPrepProvider.tsx";
+import { RecipeImage } from "../../components/recipe/RecipeImage.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { Checkbox } from "../../components/ui/checkbox.tsx";
 import { summarizeDishes } from "../../lib/planning.ts";
@@ -543,17 +544,15 @@ function WeekPlanItems({
 								}}
 								className="flex min-w-0 flex-1 items-center gap-3 p-3"
 							>
-								{recipe.heroImage ? (
-									<img
-										src={recipe.heroImage}
-										alt=""
-										className="size-16 shrink-0 rounded-xl object-cover"
-									/>
-								) : (
-									<div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-muted">
-										<ChefHat className="size-5 text-muted-foreground" />
-									</div>
-								)}
+								<RecipeImage
+									src={recipe.heroImage}
+									className="size-16 shrink-0 rounded-xl"
+									fallback={
+										<div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-muted">
+											<ChefHat className="size-5 text-muted-foreground" />
+										</div>
+									}
+								/>
 								<div className="min-w-0">
 									<h3
 										className={`line-clamp-2 font-semibold leading-snug ${recipe.cooked ? "text-muted-foreground line-through" : ""}`}
@@ -630,17 +629,15 @@ function WeekPlanItems({
 							}
 							aria-label={`Mark ${item.title} ${item.cooked ? "not cooked" : "cooked"}`}
 						/>
-						{item.image ? (
-							<img
-								src={item.image}
-								alt=""
-								className="size-12 shrink-0 rounded-xl object-cover"
-							/>
-						) : (
-							<div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-								<Utensils className="size-5 text-primary" />
-							</div>
-						)}
+						<RecipeImage
+							src={item.image}
+							className="size-12 shrink-0 rounded-xl"
+							fallback={
+								<div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+									<Utensils className="size-5 text-primary" />
+								</div>
+							}
+						/>
 						<div className="min-w-0 flex-1">
 							<h3
 								className={`font-semibold ${item.cooked ? "text-muted-foreground line-through" : ""}`}

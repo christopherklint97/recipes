@@ -17,6 +17,7 @@ import {
 } from "../../components/meal-prep/AddToMealPrepDialog.tsx";
 import type { MealPrepRecipe } from "../../components/meal-prep/MealPrepProvider.tsx";
 import { RecipeDuration } from "../../components/recipe/RecipeDuration.tsx";
+import { RecipeImage } from "../../components/recipe/RecipeImage.tsx";
 import { Badge } from "../../components/ui/badge.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { Checkbox } from "../../components/ui/checkbox.tsx";
@@ -223,22 +224,19 @@ function RecipesPage() {
 					hasFilter={!!tag || q.length > 0 || durationFilter !== "all"}
 				/>
 			) : (
-				<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				<ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{filtered.map((recipe) => {
 						const isSelected = selected.has(recipe.id);
-						const image = recipe.heroImage ? (
-							<img
+						const image = (
+							<RecipeImage
 								src={recipe.heroImage}
-								alt=""
-								className="block aspect-[4/3] w-full object-cover"
+								className="block aspect-[4/3] w-full"
 							/>
-						) : (
-							<div className="aspect-[4/3] w-full bg-muted" />
 						);
 						return (
 							<li
 								key={recipe.id}
-								className={`relative overflow-hidden rounded-2xl border bg-card shadow-sm transition hover:shadow-md ${isSelected ? "border-primary ring-2 ring-primary/30" : ""}`}
+								className={`group/card relative overflow-hidden rounded-2xl border bg-card shadow-sm transition hover:shadow-md ${isSelected ? "border-primary ring-2 ring-primary/30" : ""}`}
 							>
 								{selecting ? (
 									<button
@@ -248,7 +246,7 @@ function RecipesPage() {
 										aria-pressed={isSelected}
 									>
 										{image}
-										<div className="space-y-1 p-4">
+										<div className="space-y-1 p-4 pl-14 group-has-[img]/card:pl-4">
 											<h3 className="line-clamp-2 font-semibold leading-snug">
 												{recipe.title}
 											</h3>
@@ -274,7 +272,7 @@ function RecipesPage() {
 										<Link
 											to="/recipes/$id"
 											params={{ id: recipe.id }}
-											className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+											className="hidden has-[img]:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 										>
 											{image}
 										</Link>

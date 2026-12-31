@@ -18,6 +18,7 @@ import {
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { AddToMealPrepDialog } from "../../components/meal-prep/AddToMealPrepDialog.tsx";
+import { RecipeImage } from "../../components/recipe/RecipeImage.tsx";
 import { RecipeLink, RecipeText } from "../../components/recipe/RecipeLink.tsx";
 import { ServingsControl } from "../../components/recipe/ServingsControl.tsx";
 import { Badge } from "../../components/ui/badge.tsx";
@@ -196,13 +197,10 @@ function RecipeDetailPage() {
 				</div>
 			)}
 
-			{recipe.heroImage && (
-				<img
-					src={recipe.heroImage}
-					alt=""
-					className="aspect-[16/9] w-full rounded-2xl object-cover"
-				/>
-			)}
+			<RecipeImage
+				src={recipe.heroImage}
+				className="aspect-[16/9] w-full rounded-2xl"
+			/>
 
 			<div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
 				<ServingsControl

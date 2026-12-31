@@ -19,6 +19,7 @@ import {
 } from "../../components/meal-prep/AddToMealPrepDialog.tsx";
 import type { MealPrepRecipe } from "../../components/meal-prep/MealPrepProvider.tsx";
 import { RecipeDuration } from "../../components/recipe/RecipeDuration.tsx";
+import { RecipeImage } from "../../components/recipe/RecipeImage.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { Checkbox } from "../../components/ui/checkbox.tsx";
 import {
@@ -173,24 +174,21 @@ function CollectionPage() {
 					This collection is empty. Add recipes from the recipe page.
 				</div>
 			) : (
-				<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				<ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{collection.recipes.map((recipe) => {
 						const isSelected = selected.has(recipe.id);
-						const cardClass = `group relative block w-full overflow-hidden rounded-2xl border bg-card text-left shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+						const cardClass = `group/card relative block w-full overflow-hidden rounded-2xl border bg-card text-left shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
 							isSelected ? "border-primary ring-2 ring-primary/30" : ""
 						}`;
 						const content = (
 							<>
-								{recipe.heroImage ? (
-									<img
-										src={recipe.heroImage}
-										alt=""
-										className="block aspect-[4/3] w-full object-cover"
-									/>
-								) : (
-									<div className="aspect-[4/3] w-full bg-muted" />
-								)}
-								<div className="space-y-1 p-4">
+								<RecipeImage
+									src={recipe.heroImage}
+									className="block aspect-[4/3] w-full"
+								/>
+								<div
+									className={`space-y-1 p-4 ${selecting ? "pl-14 group-has-[img]/card:pl-4" : "pr-16 group-has-[img]/card:pr-4"}`}
+								>
 									<h3 className="line-clamp-2 font-semibold leading-snug">
 										{recipe.title}
 									</h3>
