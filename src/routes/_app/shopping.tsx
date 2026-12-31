@@ -15,6 +15,7 @@ import {
 	type MealPrepRecipe,
 	useMealPrep,
 } from "../../components/meal-prep/MealPrepProvider.tsx";
+import { RecipeImage } from "../../components/recipe/RecipeImage.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { Checkbox } from "../../components/ui/checkbox.tsx";
 import {
@@ -259,15 +260,10 @@ function ShoppingPage() {
 									key={r.recipeId}
 									className="flex items-center gap-3 rounded-xl border bg-card p-2"
 								>
-									{r.heroImage ? (
-										<img
-											src={r.heroImage}
-											alt=""
-											className="size-12 shrink-0 rounded-md object-cover"
-										/>
-									) : (
-										<div className="size-12 shrink-0 rounded-md bg-muted" />
-									)}
+									<RecipeImage
+										src={r.heroImage}
+										className="size-12 shrink-0 rounded-md"
+									/>
 									<span className="flex-1 truncate text-sm font-medium">
 										{r.title}
 									</span>
@@ -600,15 +596,10 @@ function RecipePickerDialog({
 										onClick={() => toggleRecipe(r.id, r.servings)}
 										className="flex min-w-0 flex-1 items-center gap-3 text-left"
 									>
-										{r.heroImage ? (
-											<img
-												src={r.heroImage}
-												alt=""
-												className="size-10 shrink-0 rounded object-cover"
-											/>
-										) : (
-											<div className="size-10 shrink-0 rounded bg-muted" />
-										)}
+										<RecipeImage
+											src={r.heroImage}
+											className="size-10 shrink-0 rounded"
+										/>
 										<span className="flex-1 line-clamp-2 font-medium">
 											{r.title}
 										</span>

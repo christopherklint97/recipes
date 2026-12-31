@@ -22,6 +22,7 @@ import {
 } from "../../components/meal-prep/ManualMealItemDialog.tsx";
 import { useMealPrep } from "../../components/meal-prep/MealPrepProvider.tsx";
 import { RecipeDuration } from "../../components/recipe/RecipeDuration.tsx";
+import { RecipeImage } from "../../components/recipe/RecipeImage.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { Input } from "../../components/ui/input.tsx";
 import { formatWeek, formatWeekRange } from "../../lib/week.ts";
@@ -149,24 +150,22 @@ function MealPrepDetailPage() {
 					</Button>
 				</div>
 			) : (
-				<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				<ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{mealPrep.manualItems.map((item) => (
 						<li
 							key={item.id}
 							className="flex min-h-36 flex-col rounded-2xl border bg-card p-4 shadow-sm"
 						>
 							<div className="flex items-start gap-3">
-								{item.image ? (
-									<img
-										src={item.image}
-										alt=""
-										className="size-11 shrink-0 rounded-xl object-cover"
-									/>
-								) : (
-									<div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-										<Utensils className="size-5 text-primary" />
-									</div>
-								)}
+								<RecipeImage
+									src={item.image}
+									className="size-11 shrink-0 rounded-xl"
+									fallback={
+										<div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+											<Utensils className="size-5 text-primary" />
+										</div>
+									}
+								/>
 								<div className="min-w-0 flex-1">
 									<h2 className="font-semibold">{item.title}</h2>
 									<p className="text-sm text-muted-foreground">
@@ -229,15 +228,10 @@ function MealPrepDetailPage() {
 									mealPrepId: mealPrep.id,
 								}}
 							>
-								{recipe.heroImage ? (
-									<img
-										src={recipe.heroImage}
-										alt=""
-										className="aspect-[4/3] w-full object-cover"
-									/>
-								) : (
-									<div className="aspect-[4/3] w-full bg-muted" />
-								)}
+								<RecipeImage
+									src={recipe.heroImage}
+									className="aspect-[4/3] w-full"
+								/>
 								<div className="space-y-1 p-4 pb-2">
 									<h2 className="line-clamp-2 font-semibold">{recipe.title}</h2>
 									<RecipeDuration
