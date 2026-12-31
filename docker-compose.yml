@@ -8,6 +8,9 @@ services:
     container_name: recipes
     restart: unless-stopped
     env_file: .env
+    environment:
+      # In the mounted folder: anything else in the container is gone after the next deploy.
+      UPLOAD_DIR: /data/images
     volumes:
       - ./data:/data
     ports:

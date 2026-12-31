@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
+import { RecipeText } from "../../components/recipe/RecipeLink.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { formatQuantity, formatSeconds } from "../../lib/format.ts";
 import { useWakeLock } from "../../lib/wakelock.ts";
@@ -167,7 +168,7 @@ function CookPage() {
 										{stepIndex + 1}
 									</span>
 									<p className="text-2xl leading-relaxed sm:text-3xl">
-										{step.text}
+										<RecipeText text={step.text} />
 									</p>
 								</div>
 								{step.durationSeconds != null && step.durationSeconds > 0 && (

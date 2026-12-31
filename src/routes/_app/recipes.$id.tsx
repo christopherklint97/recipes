@@ -18,6 +18,7 @@ import {
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { AddToMealPrepDialog } from "../../components/meal-prep/AddToMealPrepDialog.tsx";
+import { RecipeLink, RecipeText } from "../../components/recipe/RecipeLink.tsx";
 import { ServingsControl } from "../../components/recipe/ServingsControl.tsx";
 import { Badge } from "../../components/ui/badge.tsx";
 import { Button } from "../../components/ui/button.tsx";
@@ -227,14 +228,7 @@ function RecipeDetailPage() {
 					</span>
 				)}
 				{recipe.sourceUrl && (
-					<a
-						href={recipe.sourceUrl}
-						target="_blank"
-						rel="noreferrer"
-						className="underline-offset-4 hover:underline"
-					>
-						source
-					</a>
+					<RecipeLink url={recipe.sourceUrl} label="source" />
 				)}
 			</div>
 
@@ -297,7 +291,9 @@ function RecipeDetailPage() {
 										<span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
 											{i + 1}
 										</span>
-										<p className="flex-1 leading-relaxed">{step.text}</p>
+										<p className="flex-1 leading-relaxed">
+											<RecipeText text={step.text} />
+										</p>
 									</li>
 								))}
 							</ol>
@@ -312,7 +308,9 @@ function RecipeDetailPage() {
 						<CardTitle>Notes</CardTitle>
 					</CardHeader>
 					<CardContent>
-						<p className="whitespace-pre-wrap text-sm">{recipe.notes}</p>
+						<p className="whitespace-pre-wrap text-sm">
+							<RecipeText text={recipe.notes} />
+						</p>
 					</CardContent>
 				</Card>
 			)}
