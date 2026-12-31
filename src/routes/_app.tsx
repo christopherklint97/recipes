@@ -13,9 +13,10 @@ import {
 	Settings,
 	ShoppingCart,
 } from "lucide-react";
+import { useEffect } from "react";
 import { MealPrepProvider } from "../components/meal-prep/MealPrepProvider.tsx";
-import { ThemeToggle } from "../components/shell/ThemeToggle.tsx";
 import { UpdatePrompt } from "../components/shell/UpdatePrompt.tsx";
+import { followTheme } from "../lib/theme.ts";
 import { getSessionFn } from "../server/auth/getSession.ts";
 import { getAppSettingsFn } from "../server/functions/settings.ts";
 
@@ -35,15 +36,14 @@ export const Route = createFileRoute("/_app")({
 });
 
 function AppLayout() {
+	useEffect(followTheme, []);
+
 	return (
 		<MealPrepProvider>
 			<div className="min-h-dvh bg-background text-foreground pt-[env(safe-area-inset-top)] pb-[calc(4rem+env(safe-area-inset-bottom))] md:pt-0 md:pb-0">
 				<TopNav />
 				<Outlet />
 				<BottomNav />
-				<div className="fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 rounded-full border bg-background/90 shadow-md backdrop-blur md:hidden">
-					<ThemeToggle />
-				</div>
 				<UpdatePrompt />
 			</div>
 		</MealPrepProvider>
@@ -82,7 +82,6 @@ function TopNav() {
 					{item.label}
 				</Link>
 			))}
-			<ThemeToggle />
 			<LogoutButton />
 		</nav>
 	);
