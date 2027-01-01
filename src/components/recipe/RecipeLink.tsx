@@ -1,5 +1,7 @@
 import { Play } from "lucide-react";
+import { convertText } from "#/lib/units.ts";
 import { cn } from "#/lib/utils.ts";
+import { useMeasurementSystem } from "./Amount.tsx";
 
 // The last character is never the punctuation of the sentence around the link.
 const LINK = /(https?:\/\/[^\s<>"]*[^\s<>".,;:!?)])/;
@@ -33,14 +35,15 @@ export function RecipeLink({ url, label }: { url: string; label?: string }) {
 	);
 }
 
-/** The text of a step or a note, with its web addresses as links. */
+/** The text of a step or a note: web addresses as links, amounts in the chosen units. */
 export function RecipeText({ text }: { text: string }) {
+	const system = useMeasurementSystem();
 	return text.split(LINK).map((part, index) =>
 		index % 2 === 1 ? (
 			// biome-ignore lint/suspicious/noArrayIndexKey: the parts of one text never move
 			<RecipeLink key={index} url={part} />
 		) : (
-			part
+			convertText(part, system)
 		),
 	);
 }

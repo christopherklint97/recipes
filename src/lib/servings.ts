@@ -27,7 +27,8 @@ export function formatScaledQuantity(value: number): string {
 		([decimal]) => Math.abs(remainder - decimal) < 0.025,
 	);
 	if (fraction) return `${whole || ""}${fraction[1]}`;
-	return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(
-		rounded,
-	);
+	return new Intl.NumberFormat(undefined, {
+		maximumFractionDigits: 2,
+		useGrouping: false,
+	}).format(rounded);
 }

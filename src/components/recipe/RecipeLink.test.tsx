@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const settings = vi.hoisted(() => ({ measurementSystem: "metric" }));
+vi.mock("@tanstack/react-router", () => ({
+	getRouteApi: () => ({ useLoaderData: () => settings }),
+}));
+
 import { RecipeText } from "./RecipeLink.tsx";
 
 afterEach(cleanup);
@@ -36,5 +42,15 @@ describe("RecipeText", () => {
 	it("takes only YouTube itself for a video", () => {
 		render(<RecipeText text="https://youtube.com.example.org/watch" />);
 		expect(links()[0]?.[0]).toBe("youtube.com.example.org");
+	});
+
+	it("shows the chosen units, but never changes an address", () => {
+		settings.measurementSystem = "imperial";
+		const { container } = render(
+			<RecipeText text="Bake 300 g at 200°C: https://example.com/200g-300g" />,
+		);
+		expect(links()).toEqual([["example.com", "https://example.com/200g-300g"]]);
+		expect(container.textContent).toBe("Bake 10½ oz at 390°F: example.com");
+		settings.measurementSystem = "metric";
 	});
 });

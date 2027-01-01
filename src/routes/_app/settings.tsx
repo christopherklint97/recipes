@@ -4,13 +4,18 @@ import {
 	getRouteApi,
 	useRouter,
 } from "@tanstack/react-router";
-import { CalendarRange, SunMoon } from "lucide-react";
+import { CalendarRange, Scale, SunMoon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { invalidateWeekStartQueries } from "../../components/settings/invalidateWeekStartQueries.ts";
+import { MeasurementSetting } from "../../components/settings/MeasurementSetting.tsx";
 import { ThemeSetting } from "../../components/settings/ThemeSetting.tsx";
 import { WeekStartSetting } from "../../components/settings/WeekStartSetting.tsx";
+import type { MeasurementSystem } from "../../lib/units.ts";
 import type { WeekStartsOn } from "../../lib/week.ts";
-import { updateAppSettingsFn } from "../../server/functions/settings.ts";
+import {
+	updateAppSettingsFn,
+	updateMeasurementSystemFn,
+} from "../../server/functions/settings.ts";
 
 const appRoute = getRouteApi("/_app");
 
@@ -19,7 +24,8 @@ export const Route = createFileRoute("/_app/settings")({
 });
 
 function SettingsPage() {
-	const { weekStartsOn: savedWeekStart } = appRoute.useLoaderData();
+	const { weekStartsOn: savedWeekStart, measurementSystem } =
+		appRoute.useLoaderData();
 	const [weekStartsOn, setWeekStartsOn] = useState(savedWeekStart);
 	const router = useRouter();
 	const queryClient = useQueryClient();
@@ -41,6 +47,12 @@ function SettingsPage() {
 			invalidateWeekStartQueries(queryClient, () => router.invalidate()),
 	});
 
+	const updateUnits = useMutation({
+		mutationFn: (next: MeasurementSystem) =>
+			updateMeasurementSystemFn({ data: { measurementSystem: next } }),
+		onSuccess: () => router.invalidate(),
+	});
+
 	return (
 		<div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-5">
 			<header>
@@ -49,7 +61,8 @@ function SettingsPage() {
 				</p>
 				<h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
 				<p className="mt-1 text-sm text-muted-foreground">
-					Choose how the recipes app looks and organizes your weekly plans.
+					Choose how the recipes app looks, measures and organizes your weekly
+					plans.
 				</p>
 			</header>
 
@@ -83,6 +96,36 @@ function SettingsPage() {
 								</span>
 							)}
 						</p>
+					</div>
+				</div>
+			</section>
+
+			<section className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
+				<div className="flex items-start gap-3">
+					<div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+						<Scale className="size-5" />
+					</div>
+					<div className="min-w-0 flex-1 space-y-4">
+						<div>
+							<h2 className="font-semibold">Measurements</h2>
+							<p className="text-sm text-muted-foreground">
+								Changes how amounts are shown. Your recipes stay as written.
+							</p>
+						</div>
+						<MeasurementSetting
+							value={
+								updateUnits.isPending
+									? updateUnits.variables
+									: measurementSystem
+							}
+							saving={updateUnits.isPending}
+							onChange={(next) => updateUnits.mutate(next)}
+						/>
+						{updateUnits.isError && (
+							<p className="text-sm text-destructive" role="alert">
+								Could not save the setting. Please try again.
+							</p>
+						)}
 					</div>
 				</div>
 			</section>

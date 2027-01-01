@@ -181,6 +181,11 @@ export const appSettings = sqliteTable("app_settings", {
 	})
 		.notNull()
 		.default("sunday"),
+	measurementSystem: text("measurement_system", {
+		enum: ["metric", "imperial"],
+	})
+		.notNull()
+		.default("metric"),
 	updatedAt: integer("updated_at", { mode: "timestamp" })
 		.notNull()
 		.default(sql`(unixepoch())`),

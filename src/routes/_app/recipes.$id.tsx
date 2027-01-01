@@ -18,6 +18,7 @@ import {
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { AddToMealPrepDialog } from "../../components/meal-prep/AddToMealPrepDialog.tsx";
+import { Amount } from "../../components/recipe/Amount.tsx";
 import { RecipeImage } from "../../components/recipe/RecipeImage.tsx";
 import { RecipeLink, RecipeText } from "../../components/recipe/RecipeLink.tsx";
 import { ServingsControl } from "../../components/recipe/ServingsControl.tsx";
@@ -41,7 +42,7 @@ import {
 	formatRecipeDuration,
 	totalRecipeMinutes,
 } from "../../lib/recipe-duration.ts";
-import { formatScaledQuantity, scaleQuantity } from "../../lib/servings.ts";
+import { scaleQuantity } from "../../lib/servings.ts";
 import {
 	listCollectionsFn,
 	listCollectionsForRecipeFn,
@@ -248,24 +249,20 @@ function RecipeDetailPage() {
 							<ul className="space-y-1.5 text-sm">
 								{recipe.ingredients.map((ing) => (
 									<li key={ing.id} className="flex gap-2">
-										{ing.quantity != null && (
-											<span className="font-medium tabular-nums">
-												{formatScaledQuantity(
-													scaleQuantity(
-														ing.quantity,
-														recipe.servings,
-														servings,
-													) ?? ing.quantity,
-												)}
-											</span>
-										)}
-										{ing.unit && (
-											<span className="text-muted-foreground">{ing.unit}</span>
-										)}
-										<span>{ing.name}</span>
+										<Amount
+											quantity={scaleQuantity(
+												ing.quantity,
+												recipe.servings,
+												servings,
+											)}
+											unit={ing.unit}
+										/>
+										<span>
+											<RecipeText text={ing.name} />
+										</span>
 										{ing.note && (
 											<span className="text-muted-foreground">
-												({ing.note})
+												(<RecipeText text={ing.note} />)
 											</span>
 										)}
 									</li>

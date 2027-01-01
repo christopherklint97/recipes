@@ -13,6 +13,7 @@ vi.mock("../../db/index.ts", () => ({ db: mocks.db }));
 import {
 	assertConfiguredWeekStart,
 	updateAppSettings,
+	updateMeasurementSystem,
 } from "../settings-store.server.ts";
 
 function selectResult<T>({ get, all }: { get?: T; all?: T[] }) {
@@ -106,5 +107,23 @@ describe("updating app week-start settings", () => {
 			.join("");
 		expect(sqlText).toContain("WHERE strftime('%w', week_start) =");
 		expect(statement.queryChunks).toContain("0");
+	});
+});
+
+describe("updating the measurement system", () => {
+	it("leaves the start of the week alone", () => {
+		const write = writeResult();
+		mocks.db.insert.mockReturnValueOnce(write);
+
+		updateMeasurementSystem("imperial");
+
+		const change = {
+			measurementSystem: "imperial",
+			updatedAt: expect.any(Date),
+		};
+		expect(write.onConflictDoUpdate).toHaveBeenCalledWith(
+			expect.objectContaining({ set: change }),
+		);
+		expect(write.run).toHaveBeenCalledOnce();
 	});
 });
