@@ -1,0 +1,1 @@
+ALTER TABLE `app_settings` ADD `measurement_system` text DEFAULT 'metric' NOT NULL;

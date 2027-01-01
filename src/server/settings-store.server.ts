@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { db } from "../db/index.ts";
 import { appSettings, mealPreps } from "../db/schema.ts";
+import type { MeasurementSystem } from "../lib/units.ts";
 import {
 	DEFAULT_WEEK_START,
 	isWeekStart,
@@ -13,9 +14,14 @@ type SettingsStore = Pick<typeof db, "select" | "insert">;
 
 export function readAppSettings(database: SettingsStore = db): {
 	weekStartsOn: WeekStartsOn;
+	measurementSystem: MeasurementSystem;
 } {
+	const columns = {
+		weekStartsOn: appSettings.weekStartsOn,
+		measurementSystem: appSettings.measurementSystem,
+	};
 	const existing = database
-		.select({ weekStartsOn: appSettings.weekStartsOn })
+		.select(columns)
 		.from(appSettings)
 		.where(eq(appSettings.id, SETTINGS_ID))
 		.get();
@@ -28,10 +34,13 @@ export function readAppSettings(database: SettingsStore = db): {
 		.run();
 	return (
 		database
-			.select({ weekStartsOn: appSettings.weekStartsOn })
+			.select(columns)
 			.from(appSettings)
 			.where(eq(appSettings.id, SETTINGS_ID))
-			.get() ?? { weekStartsOn: DEFAULT_WEEK_START }
+			.get() ?? {
+			weekStartsOn: DEFAULT_WEEK_START,
+			measurementSystem: "metric",
+		}
 	);
 }
 
@@ -97,4 +106,14 @@ export function updateAppSettings(data: { weekStartsOn: WeekStartsOn }): {
 	});
 
 	return { weekStartsOn: data.weekStartsOn };
+}
+
+export function updateMeasurementSystem(
+	measurementSystem: MeasurementSystem,
+): void {
+	const change = { measurementSystem, updatedAt: new Date() };
+	db.insert(appSettings)
+		.values({ id: SETTINGS_ID, ...change })
+		.onConflictDoUpdate({ target: appSettings.id, set: change })
+		.run();
 }

@@ -15,6 +15,10 @@ import {
 	type MealPrepRecipe,
 	useMealPrep,
 } from "../../components/meal-prep/MealPrepProvider.tsx";
+import {
+	Amount,
+	useMeasurementSystem,
+} from "../../components/recipe/Amount.tsx";
 import { RecipeImage } from "../../components/recipe/RecipeImage.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { Checkbox } from "../../components/ui/checkbox.tsx";
@@ -28,6 +32,7 @@ import {
 import { Input } from "../../components/ui/input.tsx";
 import { Label } from "../../components/ui/label.tsx";
 import { formatGoogleKeepChecklist } from "../../lib/shopping-clipboard.ts";
+import { amountText, formatAmount } from "../../lib/units.ts";
 import { listRecipesFn } from "../../server/functions/recipes.ts";
 import {
 	addManualItemFn,
@@ -44,11 +49,6 @@ export const Route = createFileRoute("/_app/shopping")({
 	loader: () => listShoppingFn(),
 	component: ShoppingPage,
 });
-
-function formatQty(q: number): string {
-	if (Number.isInteger(q)) return String(q);
-	return q.toFixed(q < 10 ? 2 : 1).replace(/\.?0+$/, "");
-}
 
 function ShoppingPage() {
 	const initial = Route.useLoaderData();
@@ -156,27 +156,33 @@ function ShoppingPage() {
 		data.aggregated.filter((a) => a.checked).length +
 		data.manual.filter((m) => m.checked).length;
 
+	const system = useMeasurementSystem();
 	const [copied, setCopied] = useState(false);
 	const [cookingOpen, setCookingOpen] = useState(false);
 	async function copyList() {
 		const lines: string[] = [];
-		for (const a of data.aggregated) {
-			if (a.checked) continue;
-			const parts: string[] = [];
-			if (a.quantity != null) {
-				parts.push(`${formatQty(a.quantity)}${a.unknownQty ? "+" : ""}`);
-			}
-			if (a.unit) parts.push(a.unit);
-			parts.push(a.ingredientName);
-			lines.push(parts.join(" "));
+		const line = (
+			quantity: number | null,
+			unit: string | null,
+			name: string,
+			more = false,
+		) =>
+			[
+				amountText(formatAmount(quantity, unit, system)) +
+					(more && quantity != null ? "+" : ""),
+				name,
+			]
+				.filter(Boolean)
+				.join(" ");
+		for (const item of data.aggregated) {
+			if (!item.checked)
+				lines.push(
+					line(item.quantity, item.unit, item.ingredientName, item.unknownQty),
+				);
 		}
-		for (const m of data.manual) {
-			if (m.checked) continue;
-			const parts: string[] = [];
-			if (m.quantity != null) parts.push(formatQty(m.quantity));
-			if (m.unit) parts.push(m.unit);
-			parts.push(m.ingredientName);
-			lines.push(parts.join(" "));
+		for (const item of data.manual) {
+			if (!item.checked)
+				lines.push(line(item.quantity, item.unit, item.ingredientName));
 		}
 		const checklist = formatGoogleKeepChecklist(lines);
 		try {
@@ -318,17 +324,13 @@ function ShoppingPage() {
 												item.checked ? "text-muted-foreground line-through" : ""
 											}`}
 										>
-											{item.quantity != null && (
-												<span className="text-sm font-semibold tabular-nums">
-													{formatQty(item.quantity)}
-													{item.unknownQty ? "+" : ""}
-												</span>
-											)}
-											{item.unit && (
-												<span className="text-xs text-muted-foreground">
-													{item.unit}
-												</span>
-											)}
+											<span className="text-sm">
+												<Amount
+													quantity={item.quantity}
+													unit={item.unit}
+													suffix={item.unknownQty ? "+" : ""}
+												/>
+											</span>
 											<span className="text-sm">{item.ingredientName}</span>
 											{item.fromRecipes.length > 1 && (
 												<span className="text-[11px] text-muted-foreground">
@@ -367,16 +369,9 @@ function ShoppingPage() {
 												m.checked ? "text-muted-foreground line-through" : ""
 											}`}
 										>
-											{m.quantity != null && (
-												<span className="text-sm font-semibold tabular-nums">
-													{formatQty(m.quantity)}
-												</span>
-											)}
-											{m.unit && (
-												<span className="text-xs text-muted-foreground">
-													{m.unit}
-												</span>
-											)}
+											<span className="text-sm">
+												<Amount quantity={m.quantity} unit={m.unit} />
+											</span>
 											<span className="text-sm">{m.ingredientName}</span>
 										</div>
 										<button
@@ -414,9 +409,11 @@ function ShoppingPage() {
 											}
 										/>
 										<span className="flex-1 text-sm line-through">
-											{item.quantity != null &&
-												`${formatQty(item.quantity)}${item.unknownQty ? "+" : ""} `}
-											{item.unit && `${item.unit} `}
+											<Amount
+												quantity={item.quantity}
+												unit={item.unit}
+												suffix={item.unknownQty ? "+" : ""}
+											/>{" "}
 											{item.ingredientName}
 										</span>
 									</li>
@@ -436,8 +433,7 @@ function ShoppingPage() {
 											}
 										/>
 										<span className="flex-1 text-sm line-through">
-											{item.quantity != null && `${formatQty(item.quantity)} `}
-											{item.unit && `${item.unit} `}
+											<Amount quantity={item.quantity} unit={item.unit} />{" "}
 											{item.ingredientName}
 										</span>
 										<button

@@ -17,9 +17,10 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
+import { Amount } from "../../components/recipe/Amount.tsx";
 import { RecipeText } from "../../components/recipe/RecipeLink.tsx";
 import { Button } from "../../components/ui/button.tsx";
-import { formatQuantity, formatSeconds } from "../../lib/format.ts";
+import { formatSeconds } from "../../lib/format.ts";
 import { useWakeLock } from "../../lib/wakelock.ts";
 import { setMealPrepRecipeServingsFn } from "../../server/functions/meal-preps.ts";
 import { getRecipeFn } from "../../server/functions/recipes.ts";
@@ -141,17 +142,19 @@ function CookPage() {
 						<ul className="space-y-2 text-sm">
 							{recipe.ingredients.map((ing) => (
 								<li key={ing.id} className="flex gap-2">
-									{ing.quantity != null && (
-										<span className="font-medium tabular-nums">
-											{formatQuantity(ing.quantity * scale)}
-										</span>
-									)}
-									{ing.unit && (
-										<span className="text-muted-foreground">{ing.unit}</span>
-									)}
-									<span>{ing.name}</span>
+									<Amount
+										quantity={
+											ing.quantity == null ? null : ing.quantity * scale
+										}
+										unit={ing.unit}
+									/>
+									<span>
+										<RecipeText text={ing.name} />
+									</span>
 									{ing.note && (
-										<span className="text-muted-foreground">({ing.note})</span>
+										<span className="text-muted-foreground">
+											(<RecipeText text={ing.note} />)
+										</span>
 									)}
 								</li>
 							))}
